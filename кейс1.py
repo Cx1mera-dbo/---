@@ -1,7 +1,7 @@
 from datetime import datetime
 import calendar
 
-# Словарь с сегментами для цифр (7-сегментный стиль упрощённо)
+# Словарь с сегментами для цифр
 digits = {
     '0': [" *** ", "*   *", "*   *", "*   *", " *** "],
     '1': ["  *  ", " **  ", "  *  ", "  *  ", " *** "],
@@ -16,72 +16,75 @@ digits = {
     ' ': ["     ", "     ", "     ", "     ", "     "]
 }
 
-def day_of_week(day, month, year):
-    """Возвращает день недели для заданной даты"""
+def den_nedeli(den, mesyac, god):
+    # Возвращает день недели
     try:
-        date_obj = datetime(year, month, day)
-        return calendar.day_name[date_obj.weekday()]
-    except ValueError:
+        data = datetime(god, mesyac, den)
+        return calendar.day_name[data.weekday()]
+    except:
         return None
 
-def is_leap_year(year):
-    """Проверяет, является ли год високосным"""
-    return (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)
-
-def calculate_age(day, month, year):
-    """Вычисляет текущий возраст пользователя"""
-    today = datetime.now()
-    birth_date = datetime(year, month, day)
-    age = today.year - birth_date.year
-    if (today.month, today.day) < (birth_date.month, birth_date.day):
-        age -= 1
-    return age
-
-def print_star_date(day, month, year):
-    """Выводит дату в формате дд мм гггг звёздочками"""
-    date_str = f"{day:02d} {month:02d} {year}"
-    # Собираем по строкам
-    for row in range(5):
-        line = ""
-        for ch in date_str:
-            if ch in digits:
-                line += digits[ch][row] + " "
-            else:
-                line += digits[' '][row] + " "
-        print(line)
-
-def main():
-    print("=== Стилистическое преобразование чисел ===")
-    
-    # Ввод данных с проверкой
-    while True:
-        try:
-            day = int(input("Введите день рождения (1-31): "))
-            month = int(input("Введите месяц рождения (1-12): "))
-            year = int(input("Введите год рождения (например, 1990): "))
-            
-            # Простая проверка корректности даты
-            datetime(year, month, day)
-            break
-        except ValueError:
-            print("Ошибка! Введите корректную дату.\n")
-    
-    # Функции
-    dow = day_of_week(day, month, year)
-    if dow:
-        print(f"\n📅 День недели: {dow}")
+def visokosny(god):
+    # Проверка на високосный год
+    if (god % 4 == 0 and god % 100 != 0) or (god % 400 == 0):
+        return True
     else:
-        print("\n❌ Некорректная дата!")
-        return
-    
-    leap = "високосный" if is_leap_year(year) else "не високосный"
-    print(f"📆 Год {year} — {leap}")
-    
-    age = calculate_age(day, month, year)
-    print(f"🎂 Ваш возраст: {age} лет")
-    
-    print("\n✨ Ваша дата рождения на электронном табло:\n")
-    print_star_date(day, month, year)
+        return False
 
-if __name__ == "__main__":
-    main()
+def vozrast(den, mesyac, god):
+    # Считает возраст
+    segodnya = datetime.now()
+    data_rozhdeniya = datetime(god, mesyac, den)
+    let = segodnya.year - data_rozhdeniya.year
+    if (segodnya.month, segodnya.day) < (data_rozhdeniya.month, data_rozhdeniya.day):
+        let = let - 1
+    return let
+
+def pechat_zvezdami(den, mesyac, god):
+    # Печатает дату звёздочками
+    data_str = f"{den:02d} {mesyac:02d} {god}"
+    for i in range(5):
+        stroka = ""
+        for simvol in data_str:
+            if simvol in digits:
+                stroka = stroka + digits[simvol][i] + " "
+            else:
+                stroka = stroka + digits[' '][i] + " "
+        print(stroka)
+
+# Основная программа
+print("=== Программа для вывода даты рождения звёздочками ===")
+
+# Ввод даты с проверкой
+while True:
+    try:
+        den = int(input("Введите день рождения (1-31): "))
+        mesyac = int(input("Введите месяц рождения (1-12): "))
+        god = int(input("Введите год рождения: "))
+        
+        # Проверка на корректность даты
+        datetime(god, mesyac, den)
+        break
+    except:
+        print("Ошибка! Введите правильную дату.\n")
+
+# День недели
+dow = den_nedeli(den, mesyac, god)
+if dow:
+    print("\nДень недели: " + dow)
+else:
+    print("Некорректная дата!")
+
+# Високосность
+if visokosny(god):
+    print("Год " + str(god) + " — високосный")
+else:
+    print("Год " + str(god) + " — не високосный")
+
+# Возраст
+let = vozrast(den, mesyac, god)
+print("Ваш возраст: " + str(let) + " лет")
+
+# Вывод звёздочками
+print("\nВаша дата рождения на электронном табло:\n")
+pechat_zvezdami(den, mesyac, god)
