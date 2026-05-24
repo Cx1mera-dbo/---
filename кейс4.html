@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: #e8edf2;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: white;
+            border-radius: 24px;
+            padding: 30px 25px 35px 25px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #2c3e50;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .input-field {
+            flex: 1;
+        }
+
+        .input-field label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #5a6e7c;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1.1rem;
+            text-align: center;
+            background: #f8f9fa;
+            border: 1px solid #d4d8dd;
+            border-radius: 12px;
+            outline: none;
+            color: #1a2a36;
+        }
+
+        .input-field input:focus {
+            border-color: #6c8ea0;
+            background: white;
+        }
+
+        .buttons-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .action-btn {
+            background: #f0f2f5;
+            border: 1px solid #d4d8dd;
+            padding: 12px 5px;
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: 12px;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #e2e6ea;
+            transform: translateY(-1px);
+        }
+
+        .action-btn:active {
+            transform: translateY(1px);
+        }
+
+        .result-area {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 5px 20px;
+            text-align: center;
+            border: 1px solid #e2e6ea;
+        }
+
+        .result-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #7a8e9c;
+            margin-bottom: 8px;
+        }
+
+        .result-box {
+            background: white;
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 1.8rem;
+            font-weight: 500;
+            color: #2c3e50;
+            word-break: break-word;
+            min-height: 80px;
+            border: 1px solid #e2e6ea;
+        }
+
+        .error-message {
+            color: #c0392b;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <h2>Калькулятор</h2>
+
+    <div class="input-group">
+        <div class="input-field">
+            <label>Число A</label>
+            <input type="text" id="num1" placeholder="0" value="8">
+        </div>
+        <div class="input-field">
+            <label>Число B</label>
+            <input type="text" id="num2" placeholder="0" value="2">
+        </div>
+    </div>
+
+    <div class="buttons-panel">
+        <button class="action-btn" id="sumBtn">сумма</button>
+        <button class="action-btn" id="diffBtn">разность</button>
+        <button class="action-btn" id="prodBtn">произведение</button>
+        <button class="action-btn" id="divBtn">деление</button>
+    </div>
+
+    <div class="result-area">
+        <div class="result-label">результат</div>
+        <div class="result-box" id="resultWindow">-</div>
+    </div>
+</div>
+
+<script>
+    const inputA = document.getElementById('num1');
+    const inputB = document.getElementById('num2');
+    const resultWindow = document.getElementById('resultWindow');
+
+    function getNumbers() {
+        const val1 = inputA.value.trim();
+        const val2 = inputB.value.trim();
+
+        if (val1 === '' || val2 === '') {
+            return { isValid: false, error: 'Ошибка: заполните оба поля' };
+        }
+
+        const num1 = parseFloat(val1);
+        const num2 = parseFloat(val2);
+
+        if (isNaN(num1) || isNaN(num2)) {
+            return { isValid: false, error: 'Ошибка: введите числа' };
+        }
+
+        return { isValid: true, num1, num2 };
+    }
+
+    function showResult(value) {
+        resultWindow.classList.remove('error-message');
+        if (typeof value === 'number') {
+            if (Number.isInteger(value)) {
+                resultWindow.textContent = value;
+            } else {
+                resultWindow.textContent = parseFloat(value.toFixed(6)).toString();
+            }
+        } else {
+            resultWindow.textContent = value;
+            resultWindow.classList.add('error-message');
+        }
+    }
+
+    function sum(a, b) { return a + b; }
+    function diff(a, b) { return a - b; }
+    function prod(a, b) { return a * b; }
+    function div(a, b) { return a / b; }
+
+    function handleOperation(operation) {
+        const numbers = getNumbers();
+        if (!numbers.isValid) {
+            showResult(numbers.error);
+            return;
+        }
+
+        const a = numbers.num1;
+        const b = numbers.num2;
+
+        if (operation === 'div' && b === 0) {
+            showResult('Ошибка: деление на ноль');
+            return;
+        }
+
+        let result;
+        if (operation === 'sum') result = sum(a, b);
+        else if (operation === 'diff') result = diff(a, b);
+        else if (operation === 'prod') result = prod(a, b);
+        else result = div(a, b);
+
+        showResult(result);
+    }
+
+    document.getElementById('sumBtn').onclick = () => handleOperation('sum');
+    document.getElementById('diffBtn').onclick = () => handleOperation('diff');
+    document.getElementById('prodBtn').onclick = () => handleOperation('prod');
+    document.getElementById('divBtn').onclick = () => handleOperation('div');
+</script>
+</body>
+</html>
